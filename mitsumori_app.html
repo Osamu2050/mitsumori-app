@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>基礎・架台工事 概算見積アプリ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Hiragino Sans','Yu Gothic UI',sans-serif;background:#f3f4f6;color:#111827;font-size:14px}
+input{font-family:inherit;font-size:13px}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{opacity:1}
+.wrap{max-width:960px;margin:0 auto;padding:20px 12px}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.09);margin-bottom:20px;overflow:hidden}
+.page-hdr{background:#1e3a5f;color:#fff;border-radius:12px;padding:18px 24px;margin-bottom:20px}
+.page-hdr h1{font-size:18px;font-weight:800}
+.page-hdr p{font-size:11px;opacity:.7;margin-top:4px}
+.info-body{padding:16px 20px}
+.info-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.info-top h2{font-size:14px;font-weight:700}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:600px){.info-grid{grid-template-columns:2fr 1fr 1fr 1fr}}
+.field label{display:block;font-size:11px;color:#6b7280;font-weight:600;margin-bottom:3px}
+.field.span2{grid-column:span 2}
+.inp{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:7px 10px;outline:none;font-size:13px;transition:border-color .15s}
+.inp:focus{border-color:#2563eb}
+.hint{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin-bottom:20px;font-size:12px;color:#1e40af}
+.cat-hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;color:#fff;font-weight:700;font-size:14px}
+.cat-hdr.blue{background:#2563eb}
+.cat-hdr.orange{background:#ea580c}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+thead tr{background:#f9fafb}
+th{padding:8px 10px;text-align:center;color:#6b7280;font-weight:600;font-size:11px;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+th.left{text-align:left}
+th.right{text-align:right}
+td{padding:9px 10px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+td.center{text-align:center}
+td.right{text-align:right}
+td.num{text-align:right;font-weight:600;color:#111827}
+td.dim{color:#6b7280;font-size:12px}
+tr:nth-child(even) td{background:#fafafa}
+tr:nth-child(odd) td{background:#fff}
+.qty-inp{width:84px;text-align:right;border:1px solid #d1d5db;border-radius:6px;padding:5px 7px;outline:none;font-size:13px}
+.price-inp{width:106px;text-align:right;border:1px solid #d1d5db;border-radius:6px;padding:5px 7px;outline:none;font-size:13px}
+.qty-inp:focus,.price-inp:focus{border-color:#2563eb}
+.basis-btn{padding:3px 9px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;border:1px solid;white-space:nowrap}
+.basis-btn.blue{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}
+.basis-btn.blue:hover{background:#bfdbfe}
+.basis-btn.orange{background:#fff7ed;color:#ea580c;border-color:#fed7aa}
+.basis-btn.orange:hover{background:#fed7aa}
+.labor-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:none;cursor:pointer;padding:14px 20px;font-size:14px;font-weight:700;color:#374151;text-align:left}
+.labor-body{padding:0 20px 18px;display:none}
+.labor-body.show{display:block}
+.labor-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:540px){.labor-grid{grid-template-columns:repeat(4,1fr)}}
+.labor-item{background:#f9fafb;border-radius:8px;padding:10px;text-align:center}
+.labor-item .lname{font-size:11px;color:#6b7280;margin-bottom:3px}
+.labor-item .lrate{font-size:15px;font-weight:700;color:#111827}
+.labor-item .lunit{font-size:10px;color:#9ca3af}
+.labor-note{font-size:11px;color:#9ca3af;margin-top:8px}
+.agg-body{padding:20px}
+.agg-body h2{font-size:16px;font-weight:700;margin-bottom:16px}
+.rate-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.sum-table{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid #f3f4f6;font-size:13px}
+.sum-row.bold{font-weight:700;font-size:14px;background:#f9fafb}
+.sum-row.total{padding:15px 20px;background:#1e40af;border-bottom:1px solid #1e3a8a}
+.sum-row.total span{color:#fff;font-size:15px;font-weight:700}
+.sum-row.total .val{font-size:22px;font-weight:800}
+.sum-row.tax{padding:11px 20px;background:#1e3a8a;border-bottom:1px solid #1e3070}
+.sum-row.tax span{color:#bfdbfe;font-size:13px;font-weight:600}
+.sum-row.grandtotal{padding:16px 20px;background:#1e3070}
+.sum-row.grandtotal span{color:#fff;font-size:15px;font-weight:700}
+.sum-row.grandtotal .val{font-size:26px;font-weight:800;color:#93c5fd}
+.notes{margin-top:14px;font-size:11px;color:#9ca3af;line-height:1.8}
+.pdf-btn{display:inline-block;margin:18px 0 0 12px;padding:10px 28px;background:#dc2626;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700}
+.pdf-btn:hover{background:#b91c1c}
+.clear-btn{display:inline-block;margin:18px 0 0 0;padding:10px 20px;background:#fff;color:#6b7280;border:1px solid #d1d5db;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700}
+.clear-btn:hover{background:#f9fafb;color:#374151}
+.btn-row{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+/* 印刷用工事情報ヘッダー */
+.print-info{display:none}
+@media print{
+  .print-info{display:block;margin-bottom:14px;border:1px solid #e5e7eb;border-radius:6px;padding:12px 16px;background:#f9fafb}
+  .print-info h2{font-size:15px;font-weight:800;color:#1e3a5f;margin-bottom:10px;border-bottom:2px solid #1e3a5f;padding-bottom:6px}
+  .print-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+  .print-info-item{font-size:12px}
+  .print-info-item .pi-label{color:#6b7280;font-weight:600;font-size:10px}
+  .print-info-item .pi-value{color:#111827;font-weight:700;font-size:13px;margin-top:1px}
+}
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1000;padding:14px}
+#modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:680px;width:100%;max-height:90vh;overflow-y:auto}
+.modal-hdr{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 22px 14px;border-bottom:1px solid #e5e7eb}
+.modal-hdr .subtitle{font-size:11px;color:#6b7280;font-weight:600;margin-bottom:3px}
+.modal-hdr .title{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;font-size:22px;color:#9ca3af;cursor:pointer;line-height:1;padding:4px}
+.modal-body{padding:18px 22px}
+.basis-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.basis-tbl th{padding:7px 9px;text-align:right;color:#6b7280;font-weight:600;font-size:11px;background:#f9fafb;border-bottom:2px solid #e5e7eb;white-space:nowrap}
+.basis-tbl th:nth-child(1),.basis-tbl th:nth-child(2){text-align:left}
+.basis-tbl td{padding:8px 9px;border-bottom:1px solid #f3f4f6;text-align:right;color:#374151}
+.basis-tbl td:nth-child(1),.basis-tbl td:nth-child(2){text-align:left}
+.basis-tbl td:nth-child(4){font-size:11px;color:#9ca3af;white-space:nowrap}
+.basis-tbl td:nth-child(6){font-weight:600;color:#111827}
+.basis-tbl tr.total-row td{background:#eff6ff;font-weight:700;color:#1e40af;padding:9px}
+.basis-tbl tr.total-row td:last-child{font-size:15px}
+.cat-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.cat-badge.rouumu{background:#dbeafe;color:#1d4ed8}
+.cat-badge.zairyo{background:#dcfce7;color:#15803d}
+.cat-badge.kikai{background:#ede9fe;color:#7c3aed}
+.basis-note{background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:11px 14px;margin-top:14px}
+.basis-note .note-title{font-size:11px;font-weight:700;color:#92400e;margin-bottom:4px}
+.basis-note .note-text{font-size:12px;color:#78350f;line-height:1.7}
+.basis-note .note-src{font-size:11px;color:#a16207;margin-top:5px}
+.modal-footer{display:flex;justify-content:flex-end;padding:12px 22px 18px}
+.modal-footer button{padding:7px 22px;background:#4b5563;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+
+/* ===== 印刷スタイル ===== */
+@media print{
+  /* 操作UI非表示 */
+  .no-print{display:none!important}
+  /* ゼロ行・ゼロカテゴリ非表示 */
+  .zero-row{display:none!important}
+  .cat-all-zero{display:none!important}
+  /* 全体レイアウト */
+  body{background:white;font-size:12px}
+  .wrap{padding:0;max-width:100%}
+  .card{box-shadow:none;border:1px solid #e5e7eb;margin-bottom:12px;border-radius:6px}
+  .page-hdr{border-radius:6px;padding:12px 16px;margin-bottom:12px}
+  .page-hdr h1{font-size:15px}
+  .cat-hdr{padding:8px 14px;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cat-hdr.blue{background:#2563eb!important}
+  .cat-hdr.orange{background:#ea580c!important}
+  th,td{padding:6px 8px;font-size:11px}
+  .sum-row.total,.sum-row.tax,.sum-row.grandtotal{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sum-row.total{background:#1e40af!important}
+  .sum-row.tax{background:#1e3a8a!important}
+  .sum-row.grandtotal{background:#1e3070!important}
+  /* 印刷時の単価・数量列は表示幅調整 */
+  table{min-width:unset}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ページヘッダー（画面表示用） -->
+  <div class="page-hdr no-print">
+    <h1>基礎・架台工事 概算見積アプリ</h1>
+    <p>広島県実勢価格ベース ｜ 令和7年3月適用 公共工事設計労務単価（国土交通省公表）</p>
+  </div>
+
+  <!-- 印刷用工事情報ヘッダー（PDF出力時のみ表示） -->
+  <div class="print-info" id="print-info">
+    <h2>基礎・架台工事 概算見積書</h2>
+    <div class="print-info-grid">
+      <div class="print-info-item">
+        <div class="pi-label">工事件名</div>
+        <div class="pi-value" id="pi-name"></div>
+      </div>
+      <div class="print-info-item">
+        <div class="pi-label">発注者（提出先）</div>
+        <div class="pi-value" id="pi-client"></div>
+      </div>
+      <div class="print-info-item">
+        <div class="pi-label">見積日</div>
+        <div class="pi-value" id="pi-date"></div>
+      </div>
+      <div class="print-info-item">
+        <div class="pi-label">作成者</div>
+        <div class="pi-value" id="pi-author"></div>
+      </div>
+    </div>
+    <div style="font-size:10px;color:#9ca3af;margin-top:8px">広島県実勢価格ベース ｜ 令和7年3月適用 公共工事設計労務単価（国土交通省公表）</div>
+  </div>
+
+  <!-- 工事情報 -->
+  <div class="card no-print">
+    <div class="info-body">
+      <div class="info-top">
+        <h2>工事情報</h2>
+        <button onclick="resetPrices()" style="padding:6px 13px;border:1px solid #d1d5db;background:#fff;border-radius:8px;cursor:pointer;font-size:12px;color:#4b5563;font-weight:600">↺ 単価をデフォルトに戻す</button>
+      </div>
+      <div class="info-grid">
+        <div class="field span2">
+          <label>工事件名</label>
+          <input class="inp" id="f-name" value="○○設備 基礎・架台工事" oninput="updateField('projectName',this.value)"/>
+        </div>
+        <div class="field">
+          <label>発注者（提出先）</label>
+          <input class="inp" id="f-client" placeholder="会社名" oninput="updateField('clientName',this.value)"/>
+        </div>
+        <div class="field">
+          <label>見積日</label>
+          <input class="inp" type="date" id="f-date" oninput="updateField('projectDate',this.value)"/>
+        </div>
+        <div class="field">
+          <label>作成者</label>
+          <input class="inp" id="f-author" placeholder="氏名 / 会社名" oninput="updateField('preparedBy',this.value)"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ヒント -->
+  <div class="hint no-print">
+    💡 <strong>使い方：</strong>各工種の「数量」欄を入力すると金額が自動計算されます。「単価」は直接編集可能。PDF出力時は数量ゼロの行は自動的に非表示になります。
+  </div>
+
+  <!-- 工種テーブル（JS生成） -->
+  <div id="categories"></div>
+
+  <!-- 労務単価参考 -->
+  <div class="card no-print">
+    <button class="labor-toggle" onclick="toggleLabor()">
+      <span>📋 参考：令和7年3月適用 広島県公共工事設計労務単価</span>
+      <span id="labor-arrow" style="font-size:12px;color:#9ca3af">▼ 表示</span>
+    </button>
+    <div class="labor-body" id="labor-body">
+      <div class="labor-grid" id="labor-grid"></div>
+      <p class="labor-note">※ 国土交通省・農林水産省公表。本人賃金のみ（法定福利費・管理費は含まない）。</p>
+    </div>
+  </div>
+
+  <!-- 集計 -->
+  <div class="card">
+    <div class="agg-body">
+      <h2>見積集計</h2>
+      <div class="rate-grid no-print">
+        <div class="field">
+          <label>現場管理費・一般管理費率（%）</label>
+          <input class="inp" type="number" min="0" max="100" id="f-overhead" value="15"
+            oninput="state.overhead=parseFloat(this.value)||0;recalc()" style="width:110px"/>
+        </div>
+        <div class="field">
+          <label>利益率（%）</label>
+          <input class="inp" type="number" min="0" max="100" id="f-profit" value="10"
+            oninput="state.profit=parseFloat(this.value)||0;recalc()" style="width:110px"/>
+        </div>
+      </div>
+      <div class="sum-table" id="sum-table"></div>
+      <div class="notes">
+        <div>※ 本見積は概算です。実際の工事費は現地条件・施工方法・市況により変動します。</div>
+        <div>※ 単価根拠：令和7年3月適用 広島県公共工事設計労務単価（国土交通省公表）、土木工事標準歩掛、広島県実勢価格</div>
+        <div>※ 単価は「材料費＋労務費＋機械損料込みの工種完成複合単価」です。</div>
+      </div>
+      <div class="btn-row no-print">
+        <button class="clear-btn" onclick="clearAll()">🗑️ 入力クリア</button>
+        <button class="pdf-btn" onclick="exportPDF()">📄 PDF出力</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- モーダル -->
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="subtitle">単価積算根拠</div>
+        <div class="title" id="modal-title"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="overflow-x:auto"><table class="basis-tbl" id="modal-tbl"></table></div>
+      <div class="basis-note">
+        <div class="note-title">📋 積算備考</div>
+        <div class="note-text" id="modal-note"></div>
+        <div class="note-src">出典：令和7年3月適用 広島県公共工事設計労務単価（国土交通省・農林水産省公表）、土木工事標準歩掛、広島県実勢価格</div>
+      </div>
+    </div>
+    <div class="modal-footer"><button onclick="closeModal()">閉じる</button></div>
+  </div>
+</div>
+
+<script>
+const LABOR_RATES = [
+  {name:"普通作業員",    rate:21900},
+  {name:"鉄筋工",        rate:26000},
+  {name:"型わく工",      rate:26300},
+  {name:"とび工",        rate:26400},
+  {name:"鉄骨工",        rate:25400},
+  {name:"溶接工",        rate:26400},
+  {name:"塗装工",        rate:25400},
+  {name:"運転手（特殊）",rate:25200},
+];
+
+const BASIS_DATA = {
+  nesuki:{name:"根切り工（機械掘削）",rows:[
+    {cat:"機械",name:"バックホウ 0.45m³",        qty:0.033,unit:"台日/m³",uc:45000,cost:1485},
+    {cat:"労務",name:"運転手（特殊）",            qty:0.033,unit:"人/m³",  uc:25200,cost:832},
+    {cat:"材料",name:"残土処分費（場内処理含む）",qty:1.0,  unit:"m³",    uc:2183, cost:2183},
+  ],total:4500,note:"土木工事標準歩掛（根切り工）に基づく。バックホウ0.45m³クラス使用。残土は場内仮置き・均し含む。場外搬出の場合は別途加算。"},
+  sutecon:{name:"捨てコンクリート（t=50mm）",rows:[
+    {cat:"材料",name:"コンクリートFc=18（生コン）",qty:0.05,unit:"m³/m²",uc:19000,cost:950},
+    {cat:"労務",name:"普通作業員",                 qty:0.10,unit:"人/m²", uc:21900,cost:2190},
+    {cat:"材料",name:"諸材料（小口型枠・均し等）", qty:1.0, unit:"式",    uc:360,  cost:360},
+  ],total:3500,note:"厚50mm、木ごて均し仕上げ含む。設計Fc=18N/mm²。"},
+  katawaku:{name:"型枠工（基礎・フーチング）",rows:[
+    {cat:"材料",name:"型枠材料（合板・桟木等）",                   qty:1.0, unit:"m²",   uc:2500, cost:2500},
+    {cat:"労務",name:"型わく工",                                   qty:0.35,unit:"人/m²", uc:26300,cost:9205},
+    {cat:"労務",name:"普通作業員",                                 qty:0.10,unit:"人/m²", uc:21900,cost:2190},
+    {cat:"材料",name:"消耗品（セパレーター・釘・フォームタイ等）", qty:1.0, unit:"式",    uc:1105, cost:1105},
+  ],total:15000,note:"土木工事標準歩掛（型枠工）に基づく。加工・組立・脱型・清掃含む。転用3回想定。"},
+  tesshin:{name:"鉄筋工（SD295・SD345）",rows:[
+    {cat:"材料",name:"鉄筋材料（SD295 D13〜D22）",qty:1000,unit:"kg/t",  uc:120,  cost:120000},
+    {cat:"労務",name:"鉄筋工",                    qty:14.0,unit:"人/t",  uc:26000,cost:364000},
+    {cat:"労務",name:"普通作業員",                 qty:3.0, unit:"人/t",  uc:21900,cost:65700},
+    {cat:"材料",name:"結束線・スペーサー・諸材料", qty:1.0, unit:"式",    uc:30300,cost:30300},
+  ],total:580000,note:"土木工事標準歩掛（鉄筋工）に基づく。加工・組立・結束・検査含む。歩掛14人/t（複雑形状含む）。"},
+  concrete:{name:"コンクリート打設（基礎 Fc=24）",rows:[
+    {cat:"材料",name:"コンクリートFc=24（生コン）",qty:1.0, unit:"m³",   uc:22000,cost:22000},
+    {cat:"機械",name:"コンクリートポンプ圧送費",   qty:1.0, unit:"m³",   uc:5000, cost:5000},
+    {cat:"労務",name:"型わく工",                   qty:0.20,unit:"人/m³", uc:26300,cost:5260},
+    {cat:"労務",name:"普通作業員",                 qty:0.40,unit:"人/m³", uc:21900,cost:8760},
+    {cat:"材料",name:"養生材・諸材料",             qty:1.0, unit:"式",    uc:980,  cost:980},
+  ],total:42000,note:"生コンポンプ圧送打設、内部振動機による締固め・養生含む。Fc=24N/mm²、スランプ12cm。"},
+  umemodo:{name:"埋戻し・転圧",rows:[
+    {cat:"材料",name:"埋戻し土（現地発生土使用）",qty:1.0, unit:"m³",   uc:0,    cost:0},
+    {cat:"労務",name:"普通作業員",                qty:0.15,unit:"人/m³", uc:21900,cost:3285},
+    {cat:"機械",name:"ランマー・タンパー等損料",  qty:1.0, unit:"式/m³", uc:1500, cost:1500},
+    {cat:"材料",name:"諸費",                      qty:1.0, unit:"式",    uc:715,  cost:715},
+  ],total:5500,note:"現地発生土を使用した転圧締固め（30cm層管理）。購入土が必要な場合は別途材料費を加算。"},
+  bousui:{name:"防水工（ピット内壁 塗膜防水）",rows:[
+    {cat:"材料",name:"ウレタン塗膜防水材（2層仕上げ）",qty:1.0, unit:"m²",   uc:3800, cost:3800},
+    {cat:"労務",name:"塗装工（防水工）",               qty:0.28,unit:"人/m²", uc:25400,cost:7112},
+    {cat:"材料",name:"プライマー・諸材料",             qty:1.0, unit:"式",    uc:588,  cost:588},
+  ],total:11500,note:"ウレタン塗膜防水2層仕上げ。プライマー処理・立上り部含む。ピット底面・壁面標準。"},
+  tekkosei:{name:"鉄骨製作・納入（架台用）",rows:[
+    {cat:"材料",name:"鋼材（H形鋼・FB・PLなど）",              qty:1.0,unit:"t",uc:160000,cost:160000},
+    {cat:"機械",name:"工場製作費（切断・穴あけ・組立・溶接）",  qty:1.0,unit:"t",uc:120000,cost:120000},
+    {cat:"材料",name:"工場塗装（錆止め2回）",                  qty:1.0,unit:"t",uc:35000, cost:35000},
+    {cat:"材料",name:"工場→現場 運搬費",                       qty:1.0,unit:"t",uc:20000, cost:20000},
+    {cat:"材料",name:"小物材（ボルト・ナット・ワッシャー等）",  qty:1.0,unit:"t",uc:15000, cost:15000},
+  ],total:350000,note:"工場での製作（切断・孔あけ・組立・溶接）＋錆止め塗装（2回）＋現場搬入まで含む。重量は製作重量（ロス分込）。"},
+  tekkotate:{name:"鉄骨建方（現場架設）",rows:[
+    {cat:"労務",name:"鉄骨工",                               qty:3.5,unit:"人/t",   uc:25400,cost:88900},
+    {cat:"労務",name:"とび工",                               qty:2.0,unit:"人/t",   uc:26400,cost:52800},
+    {cat:"労務",name:"普通作業員",                           qty:1.5,unit:"人/t",   uc:21900,cost:32850},
+    {cat:"機械",name:"ラフタークレーン25t損料",              qty:0.5,unit:"台日/t", uc:80000,cost:40000},
+    {cat:"材料",name:"高力ボルト締付・本締め（F10T）",       qty:1.0,unit:"式",     uc:30000,cost:30000},
+    {cat:"材料",name:"足場・安全仮設費",                     qty:1.0,unit:"式",     uc:20000,cost:20000},
+    {cat:"材料",name:"諸材料（シム・ライナー・溶接補修等）", qty:1.0,unit:"式",     uc:15450,cost:15450},
+  ],total:280000,note:"土木工事標準歩掛（鉄骨工）参照。現場での建方・位置決め・接合・本締め・歪直し含む。"},
+  genbaYousetsu:{name:"現場溶接",rows:[
+    {cat:"労務",name:"溶接工",                        qty:0.6,unit:"人/箇所",uc:26400,cost:15840},
+    {cat:"材料",name:"溶接材料（溶接棒・フラックス等）",qty:1.0,unit:"式",   uc:2160, cost:2160},
+  ],total:18000,note:"現場溶接1箇所あたりの単価。開先加工・溶接後検査・後処理含む。"},
+  genbaTosou:{name:"現場塗装（錆止め2回塗）",rows:[
+    {cat:"材料",name:"錆止め塗料（2回塗）",    qty:1.0, unit:"m²",   uc:1200, cost:1200},
+    {cat:"労務",name:"塗装工",                 qty:0.10,unit:"人/m²", uc:25400,cost:2540},
+    {cat:"材料",name:"シンナー・ハケ・養生等", qty:1.0, unit:"式",    uc:260,  cost:260},
+  ],total:4000,note:"現場での鉄骨面 錆止め塗装2回塗り。下地処理（ケレン）は別途計上。"},
+  anchor:{name:"アンカーボルト設置（M20〜M24）",rows:[
+    {cat:"材料",name:"アンカーボルト（M20, L=500mm）",    qty:1.0, unit:"本",   uc:5000, cost:5000},
+    {cat:"労務",name:"鉄骨工",                            qty:0.20,unit:"人/本", uc:25400,cost:5080},
+    {cat:"労務",name:"普通作業員",                        qty:0.05,unit:"人/本", uc:21900,cost:1095},
+    {cat:"材料",name:"テンプレート・ナット・モルタル等",  qty:1.0, unit:"式",    uc:825,  cost:825},
+  ],total:12000,note:"テンプレートによる位置決め・固定、モルタル充填含む。M20標準（M24の場合+1,500円/本）。"},
+};
+
+const DEFAULT_CATS = [
+  {id:"rc",   name:"RC基礎・ピット工事",    color:"blue",   items:[
+    {id:"rc_01",name:"根切り工（機械掘削）",          unit:"m³",  price:4500,   basisId:"nesuki"},
+    {id:"rc_02",name:"捨てコンクリート（t=50mm）",    unit:"m²",  price:3500,   basisId:"sutecon"},
+    {id:"rc_03",name:"型枠工（基礎・フーチング）",    unit:"m²",  price:15000,  basisId:"katawaku"},
+    {id:"rc_04",name:"鉄筋工（SD295・SD345）",        unit:"t",   price:580000, basisId:"tesshin"},
+    {id:"rc_05",name:"コンクリート打設（基礎 Fc=24）",unit:"m³",  price:42000,  basisId:"concrete"},
+    {id:"rc_06",name:"埋戻し・転圧",                  unit:"m³",  price:5500,   basisId:"umemodo"},
+    {id:"rc_07",name:"防水工（ピット内壁 塗膜防水）", unit:"m²",  price:11500,  basisId:"bousui"},
+  ]},
+  {id:"steel",name:"鉄骨架台・支持架台工事",color:"orange",items:[
+    {id:"st_01",name:"鉄骨製作・納入（架台用）",      unit:"t",   price:350000, basisId:"tekkosei"},
+    {id:"st_02",name:"鉄骨建方（現場架設）",          unit:"t",   price:280000, basisId:"tekkotate"},
+    {id:"st_03",name:"現場溶接",                      unit:"箇所",price:18000,  basisId:"genbaYousetsu"},
+    {id:"st_04",name:"現場塗装（錆止め2回塗）",       unit:"m²",  price:4000,   basisId:"genbaTosou"},
+    {id:"st_05",name:"アンカーボルト設置（M20〜M24）",unit:"本",  price:12000,  basisId:"anchor"},
+  ]},
+];
+
+const state = {
+  projectName:"○○設備 基礎・架台工事",
+  projectDate:new Date().toISOString().split("T")[0],
+  preparedBy:"", clientName:"",
+  overhead:15, profit:10, showLabor:false,
+  cats: DEFAULT_CATS.map(c=>({...c,items:c.items.map(i=>({...i,qty:0}))})),
+};
+
+const fmt = n => Math.round(n).toLocaleString("ja-JP");
+const badgeClass = cat => ({労務:"rouumu",材料:"zairyo",機械:"kikai"})[cat]||"";
+
+function updateField(key,val){ state[key]=val; }
+
+function resetPrices(){
+  state.cats.forEach(cat=>{
+    const def = DEFAULT_CATS.find(d=>d.id===cat.id);
+    cat.items.forEach(it=>{
+      const di = def&&def.items.find(d=>d.id===it.id);
+      if(di) it.price = di.price;
+    });
+  });
+  renderAll();
+}
+
+function toggleLabor(){
+  state.showLabor=!state.showLabor;
+  document.getElementById("labor-body").classList.toggle("show",state.showLabor);
+  document.getElementById("labor-arrow").textContent = state.showLabor?"▲ 閉じる":"▼ 表示";
+}
+
+function calcTotals(){
+  const direct = state.cats.reduce((s,c)=>s+c.items.reduce((ss,it)=>ss+it.qty*it.price,0),0);
+  const ov = direct*(state.overhead/100);
+  const sub = direct+ov;
+  const pr = sub*(state.profit/100);
+  const total = sub+pr;
+  return {direct,ov,sub,pr,total,tax:total*.1,grand:total*1.1};
+}
+
+function renderCategories(){
+  const el = document.getElementById("categories");
+  el.innerHTML = state.cats.map(cat=>{
+    const catTotal = cat.items.reduce((s,it)=>s+it.qty*it.price,0);
+    const allZero = cat.items.every(it=>it.qty===0);
+    const rows = cat.items.map((it,idx)=>{
+      const amt = it.qty*it.price;
+      const bg = idx%2===0?"#fff":"#fafafa";
+      const zeroClass = it.qty===0 ? " zero-row" : "";
+      return `<tr class="${zeroClass}" style="background:${bg}" data-item="${it.id}" data-cat="${cat.id}">
+        <td class="center dim">${idx+1}</td>
+        <td><strong style="font-size:13px">${it.name}</strong></td>
+        <td class="center dim">${it.unit}</td>
+        <td class="right"><input class="qty-inp no-print" type="number" min="0" step="any"
+          value="${it.qty||""}" placeholder="0"
+          oninput="onQty('${cat.id}','${it.id}',this.value)"/>
+          <span class="print-only" style="display:none">${it.qty||0}</span>
+        </td>
+        <td class="right"><input class="price-inp no-print" type="number" min="0"
+          value="${it.price}"
+          oninput="onPrice('${cat.id}','${it.id}',this.value)"/>
+          <span class="print-only" style="display:none">¥${fmt(it.price)}</span>
+        </td>
+        <td class="num" id="amt-${it.id}">${amt>0?"¥"+fmt(amt):"—"}</td>
+        <td class="center no-print"><button class="basis-btn ${cat.color}"
+          onclick="showModal('${it.basisId}')">根拠を見る</button></td>
+      </tr>`;
+    }).join("");
+    return `<div class="card${allZero?" cat-all-zero":""}" data-cat="${cat.id}">
+      <div class="cat-hdr ${cat.color}">
+        <span>${cat.name}</span>
+        <span>小計：<strong id="cat-total-${cat.id}">¥${fmt(catTotal)}</strong></span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:28px">#</th>
+            <th class="left">工種・費目</th>
+            <th style="width:60px">単位</th>
+            <th class="right" style="width:108px">数量</th>
+            <th class="right" style="width:126px">単価（円）</th>
+            <th class="right" style="width:126px">金額（円）</th>
+            <th style="width:90px" class="no-print">根拠</th>
+          </tr></thead>
+          <tbody id="tbody-${cat.id}">${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderSummary(){
+  const t = calcTotals();
+  const catRows = state.cats.map(cat=>{
+    const ct = cat.items.reduce((s,it)=>s+it.qty*it.price,0);
+    return `<div class="sum-row"><span style="color:#4b5563">${cat.name}</span>
+      <span id="sum-cat-${cat.id}" style="font-weight:600">¥${fmt(ct)}</span></div>`;
+  }).join("");
+  document.getElementById("sum-table").innerHTML =
+    catRows +
+    `<div class="sum-row bold"><span>直接工事費 小計</span><span id="sum-direct">¥${fmt(t.direct)}</span></div>
+     <div class="sum-row"><span style="color:#4b5563">現場管理費・一般管理費（<span id="ov-label">${state.overhead}</span>%）</span><span id="sum-ov">¥${fmt(t.ov)}</span></div>
+     <div class="sum-row bold"><span>小計（管理費込み）</span><span id="sum-sub">¥${fmt(t.sub)}</span></div>
+     <div class="sum-row"><span style="color:#4b5563">利益（<span id="pr-label">${state.profit}</span>%）</span><span id="sum-pr">¥${fmt(t.pr)}</span></div>
+     <div class="sum-row total"><span>合計金額（税抜）</span><span class="val" id="sum-total">¥${fmt(t.total)}</span></div>
+     <div class="sum-row tax"><span>消費税（10%）</span><span id="sum-tax">¥${fmt(t.tax)}</span></div>
+     <div class="sum-row grandtotal"><span>合計金額（税込）</span><span class="val" id="sum-grand">¥${fmt(t.grand)}</span></div>`;
+}
+
+function renderLaborGrid(){
+  document.getElementById("labor-grid").innerHTML = LABOR_RATES.map(lr=>
+    `<div class="labor-item">
+      <div class="lname">${lr.name}</div>
+      <div class="lrate">¥${fmt(lr.rate)}</div>
+      <div class="lunit">円/日</div>
+    </div>`
+  ).join("");
+}
+
+function renderAll(){
+  renderCategories();
+  renderSummary();
+}
+
+function onQty(catId,itemId,val){
+  const cat = state.cats.find(c=>c.id===catId);
+  const item = cat&&cat.items.find(i=>i.id===itemId);
+  if(!item) return;
+  item.qty = parseFloat(val)||0;
+  recalc();
+}
+function onPrice(catId,itemId,val){
+  const cat = state.cats.find(c=>c.id===catId);
+  const item = cat&&cat.items.find(i=>i.id===itemId);
+  if(!item) return;
+  item.price = parseFloat(val)||0;
+  recalc();
+}
+
+function recalc(){
+  state.cats.forEach(cat=>{
+    let catTotal = 0;
+    let allZero = true;
+    cat.items.forEach((it,idx)=>{
+      const amt = it.qty*it.price;
+      catTotal += amt;
+      if(it.qty>0) allZero = false;
+      // 金額セル更新
+      const amtEl = document.getElementById("amt-"+it.id);
+      if(amtEl) amtEl.textContent = amt>0?"¥"+fmt(amt):"—";
+      // ゼロ行クラス更新
+      const tbody = document.getElementById("tbody-"+cat.id);
+      if(tbody && tbody.rows[idx]){
+        tbody.rows[idx].classList.toggle("zero-row", it.qty===0);
+      }
+    });
+    // カテゴリ小計更新
+    const ctEl = document.getElementById("cat-total-"+cat.id);
+    if(ctEl) ctEl.textContent = "¥"+fmt(catTotal);
+    // カテゴリ全ゼロクラス更新
+    const cardEl = document.querySelector(`.card[data-cat="${cat.id}"]`);
+    if(cardEl) cardEl.classList.toggle("cat-all-zero", allZero);
+  });
+
+  // 集計更新
+  const t = calcTotals();
+  const upd = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+  state.cats.forEach(cat=>{
+    const ct = cat.items.reduce((s,it)=>s+it.qty*it.price,0);
+    upd("sum-cat-"+cat.id,"¥"+fmt(ct));
+  });
+  upd("ov-label", state.overhead);
+  upd("pr-label", state.profit);
+  upd("sum-direct","¥"+fmt(t.direct));
+  upd("sum-ov",    "¥"+fmt(t.ov));
+  upd("sum-sub",   "¥"+fmt(t.sub));
+  upd("sum-pr",    "¥"+fmt(t.pr));
+  upd("sum-total", "¥"+fmt(t.total));
+  upd("sum-tax",   "¥"+fmt(t.tax));
+  upd("sum-grand", "¥"+fmt(t.grand));
+}
+
+function updatePrintInfo(){
+  const fmt8 = d => d ? d.replace(/(\d{4})-(\d{2})-(\d{2})/,'$1年$2月$3日') : "—";
+  document.getElementById("pi-name").textContent   = state.projectName || "—";
+  document.getElementById("pi-client").textContent = state.clientName  || "—";
+  document.getElementById("pi-date").textContent   = fmt8(state.projectDate);
+  document.getElementById("pi-author").textContent = state.preparedBy  || "—";
+}
+
+function exportPDF(){
+  updatePrintInfo();
+  const origTitle = document.title;
+  document.title = (state.projectName || "概算見積") + "_（概算見積）";
+
+  // ゼロ行・全ゼロカテゴリをJSで直接非表示（@media printに頼らない）
+  const zeroRows = Array.from(document.querySelectorAll('tr.zero-row'));
+  const zeroCats = Array.from(document.querySelectorAll('.card.cat-all-zero'));
+  zeroRows.forEach(el => el.style.display = 'none');
+  zeroCats.forEach(el => el.style.display = 'none');
+
+  window.print();
+
+  // 印刷ダイアログを閉じた後に元に戻す
+  document.title = origTitle;
+  zeroRows.forEach(el => el.style.display = '');
+  zeroCats.forEach(el => el.style.display = '');
+}
+
+function clearAll(){
+  if(!confirm("入力した数量をすべてクリアしますか？")) return;
+  state.cats.forEach(cat=>cat.items.forEach(it=>{ it.qty=0; }));
+  // 数量入力欄をリセット
+  document.querySelectorAll(".qty-inp").forEach(el=>{ el.value=""; });
+  recalc();
+}
+
+function showModal(basisId){
+  const b = BASIS_DATA[basisId];
+  if(!b) return;
+  document.getElementById("modal-title").textContent = b.name;
+  document.getElementById("modal-note").textContent  = b.note;
+  document.getElementById("modal-tbl").innerHTML =
+    `<thead><tr>
+      <th style="text-align:left">区分</th>
+      <th style="text-align:left">費目</th>
+      <th>数量</th><th>単位</th>
+      <th>単価（円）</th><th>金額（円）</th>
+    </tr></thead>
+    <tbody>
+      ${b.rows.map(r=>`<tr>
+        <td><span class="cat-badge ${badgeClass(r.cat)}">${r.cat}</span></td>
+        <td>${r.name}</td>
+        <td>${r.qty}</td><td>${r.unit}</td>
+        <td>${fmt(r.uc)}</td><td>${fmt(r.cost)}</td>
+      </tr>`).join("")}
+      <tr class="total-row">
+        <td colspan="5" style="text-align:right">採用単価（概算値）</td>
+        <td>¥${fmt(b.total)}</td>
+      </tr>
+    </tbody>`;
+  document.getElementById("modal-overlay").classList.add("show");
+}
+
+function closeModal(){
+  document.getElementById("modal-overlay").classList.remove("show");
+}
+
+// 初期化
+document.getElementById("f-date").value = state.projectDate;
+renderAll();
+renderLaborGrid();
+</script>
+</body>
+</html>
