@@ -80,6 +80,10 @@ tr:nth-child(odd) td{background:#fff}
 .clear-btn{display:inline-block;margin:18px 0 0 0;padding:10px 20px;background:#fff;color:#6b7280;border:1px solid #d1d5db;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700}
 .clear-btn:hover{background:#f9fafb;color:#374151}
 .btn-row{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+.save-btn{padding:10px 20px;background:#fff;color:#059669;border:1px solid #6ee7b7;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700}
+.save-btn:hover{background:#ecfdf5}
+.load-btn{padding:10px 20px;background:#fff;color:#7c3aed;border:1px solid #c4b5fd;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700}
+.load-btn:hover{background:#f5f3ff}
 /* 印刷用工事情報ヘッダー */
 .print-info{display:none}
 @media print{
@@ -249,6 +253,8 @@ tr:nth-child(odd) td{background:#fff}
       </div>
       <div class="btn-row no-print">
         <button class="clear-btn" onclick="clearAll()">🗑️ 入力クリア</button>
+        <button class="save-btn" onclick="saveState()">💾 一時保存</button>
+        <button class="load-btn" onclick="loadState()">📂 読込</button>
         <button class="pdf-btn" onclick="exportPDF()">📄 PDF出力</button>
       </div>
     </div>
@@ -577,18 +583,95 @@ function exportPDF(){
   const origTitle = document.title;
   document.title = (state.projectName || "概算見積") + "_（概算見積）";
 
-  // ゼロ行・全ゼロカテゴリをJSで直接非表示（@media printに頼らない）
+  // ゼロ行・全ゼロカテゴリを非表示
   const zeroRows = Array.from(document.querySelectorAll('tr.zero-row'));
   const zeroCats = Array.from(document.querySelectorAll('.card.cat-all-zero'));
   zeroRows.forEach(el => el.style.display = 'none');
   zeroCats.forEach(el => el.style.display = 'none');
 
+  // 数量・単価: inputをテキストに切り替え（印刷時に値が消えないように）
+  const printRows = Array.from(document.querySelectorAll('tbody tr:not(.zero-row)'));
+  printRows.forEach(row => {
+    const qtyInp   = row.querySelector('.qty-inp');
+    const priceInp = row.querySelector('.price-inp');
+    const spans    = row.querySelectorAll('.print-only');
+    if(qtyInp && spans[0]){
+      spans[0].textContent = qtyInp.value || '0';
+      spans[0].style.display = 'inline';
+      qtyInp.style.display = 'none';
+    }
+    if(priceInp && spans[1]){
+      spans[1].textContent = '¥' + fmt(parseFloat(priceInp.value)||0);
+      spans[1].style.display = 'inline';
+      priceInp.style.display = 'none';
+    }
+  });
+
   window.print();
 
-  // 印刷ダイアログを閉じた後に元に戻す
+  // 印刷後に元に戻す
   document.title = origTitle;
   zeroRows.forEach(el => el.style.display = '');
   zeroCats.forEach(el => el.style.display = '');
+  printRows.forEach(row => {
+    const qtyInp   = row.querySelector('.qty-inp');
+    const priceInp = row.querySelector('.price-inp');
+    const spans    = row.querySelectorAll('.print-only');
+    if(qtyInp   && spans[0]){ spans[0].style.display = 'none'; qtyInp.style.display   = ''; }
+    if(priceInp && spans[1]){ spans[1].style.display = 'none'; priceInp.style.display = ''; }
+  });
+}
+
+function saveState(){
+  const data = {
+    projectName: state.projectName,
+    projectDate: state.projectDate,
+    preparedBy:  state.preparedBy,
+    clientName:  state.clientName,
+    overhead:    state.overhead,
+    profit:      state.profit,
+    cats: state.cats.map(c=>({
+      id:    c.id,
+      items: c.items.map(i=>({id:i.id, qty:i.qty, price:i.price}))
+    })),
+    savedAt: new Date().toLocaleString('ja-JP')
+  };
+  localStorage.setItem('mitsumori_save', JSON.stringify(data));
+  alert('保存しました（' + data.savedAt + '）');
+}
+
+function loadState(){
+  const raw = localStorage.getItem('mitsumori_save');
+  if(!raw){ alert('保存データがありません。\nまず「💾 一時保存」で保存してください。'); return; }
+  const data = JSON.parse(raw);
+  if(!confirm('保存データ（' + data.savedAt + '）を読み込みますか？\n現在の入力内容は上書きされます。')) return;
+
+  state.projectName = data.projectName || '';
+  state.projectDate = data.projectDate || '';
+  state.preparedBy  = data.preparedBy  || '';
+  state.clientName  = data.clientName  || '';
+  state.overhead    = data.overhead    ?? 15;
+  state.profit      = data.profit      ?? 10;
+
+  data.cats.forEach(dc=>{
+    const cat = state.cats.find(c=>c.id===dc.id);
+    if(!cat) return;
+    dc.items.forEach(di=>{
+      const item = cat.items.find(i=>i.id===di.id);
+      if(item){ item.qty=di.qty; item.price=di.price; }
+    });
+  });
+
+  // フォーム欄を更新
+  const el = id => document.getElementById(id);
+  el('f-name').value     = state.projectName;
+  el('f-client').value   = state.clientName;
+  el('f-date').value     = state.projectDate;
+  el('f-author').value   = state.preparedBy;
+  el('f-overhead').value = state.overhead;
+  el('f-profit').value   = state.profit;
+
+  renderAll();
 }
 
 function clearAll(){
